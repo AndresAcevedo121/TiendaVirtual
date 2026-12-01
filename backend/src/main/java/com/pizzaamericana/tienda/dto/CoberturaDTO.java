@@ -43,9 +43,18 @@ public final class CoberturaDTO {
     }
 
     /**
-     * Lo que este backend le devuelve al navegador: estado de cobertura, mensaje y datos públicos
-     * de la tienda asignada (id, nombre y disponibilidad) sin exponer coordenadas.
+     * Lo que este backend le devuelve al navegador: estado de cobertura, mensaje, datos públicos
+     * de la tienda asignada y coordenadas de la dirección consultada para mostrarla en el mapa.
      */
-    public record Resultado(String estado, boolean cobertura, String mensaje, Integer idTienda, String nombreTienda, boolean tiendaDisponible) {
+    public record Resultado(
+            String estado,
+            boolean cobertura,
+            String mensaje,
+            Integer idTienda,
+            String nombreTienda,
+            boolean tiendaDisponible,
+            Double latitud,
+            Double longitud,
+            String direccionEncontrada) {
     }
 }

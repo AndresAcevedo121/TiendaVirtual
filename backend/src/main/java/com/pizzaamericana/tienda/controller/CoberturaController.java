@@ -26,6 +26,18 @@ public class CoberturaController {
         Integer idTienda = r.tienda() != null ? r.tienda().id() : null;
         String nombreTienda = r.tienda() != null ? r.tienda().nombre() : null;
         boolean disponible = r.tienda() != null && "DISPONIBLE".equals(r.tienda().estado());
-        return ResponseEntity.ok(new CoberturaDTO.Resultado(r.estado(), r.cobertura(), r.mensaje(), idTienda, nombreTienda, disponible));
+        Double latitud = r.ubicacion() != null ? r.ubicacion().latitud() : null;
+        Double longitud = r.ubicacion() != null ? r.ubicacion().longitud() : null;
+        String direccionEncontrada = r.ubicacion() != null ? r.ubicacion().direccionEncontrada() : null;
+        return ResponseEntity.ok(new CoberturaDTO.Resultado(
+                r.estado(),
+                r.cobertura(),
+                r.mensaje(),
+                idTienda,
+                nombreTienda,
+                disponible,
+                latitud,
+                longitud,
+                direccionEncontrada));
     }
 }
