@@ -56,6 +56,11 @@ public class GlobalExceptionHandler {
     }
 
     /** Cualquier otro error: el cliente ve un mensaje simple; el detalle queda solo en el log. */
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public org.springframework.http.ResponseEntity<?> estado(org.springframework.web.server.ResponseStatusException e) {
+        return org.springframework.http.ResponseEntity.status(e.getStatusCode()).body(java.util.Map.of("mensaje", e.getReason()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleInesperado(Exception ex) {
         log.error("Error inesperado", ex);

@@ -169,7 +169,7 @@ export default function CoberturaModal({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop">
       <div
         className="modal-sheet modal-sheet--md"
         onClick={e => e.stopPropagation()}

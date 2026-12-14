@@ -11,7 +11,7 @@ import SedesModal from './components/SedesModal';
 import GuestProfileModal from './components/GuestProfileModal';
 import CoberturaModal from './components/CoberturaModal';
 import Footer from './components/Footer';
-import { CartPanelContent } from './components/LiveCartSidebar';
+import LiveCartSidebar, { CartPanelContent } from './components/LiveCartSidebar';
 import { fetchTiendas, fetchCatalogo, cotizarPedido } from './services/api';
 import { formatCOP, STORAGE_KEYS, BUSINESS_RULES } from './utils/format';
 
@@ -356,7 +356,6 @@ export default function App() {
         tiendas={tiendas}
         tiendaActual={tiendaActual}
         onOpenSedesModal={() => setIsSedesModalOpen(true)}
-        onOpenCoberturaModal={() => setIsCoberturaModalOpen(true)}
         tipoEntrega={tipoEntrega}
         onChangeTipoEntrega={setTipoEntrega}
         searchQuery={searchQuery}
@@ -376,21 +375,28 @@ export default function App() {
 
       <main className="main-workspace">
         {activeView === 'menu' && (
-          <MenuView
-            catalogo={catalogo}
-            tiendaActual={tiendaActual}
-            onOpenSedesModal={() => setIsSedesModalOpen(true)}
-            onSelectProduct={handleSelectProduct}
-            onNavigate={navigateTo}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
+          <LiveCartSidebar
             cart={cart}
             onUpdateQty={handleUpdateQty}
             onRemoveItem={handleRemoveItem}
             tipoEntrega={tipoEntrega}
             onChangeTipoEntrega={setTipoEntrega}
+            tiendaActual={tiendaActual}
             cotizacion={cotizacion}
             quoting={quoting}
+            onGoCheckout={() => navigateTo('checkout')}
+          />
+        )}
+        {activeView === 'menu' && (
+          <MenuView
+            catalogo={catalogo}
+            tiendaActual={tiendaActual}
+            onOpenSedesModal={() => setIsSedesModalOpen(true)}
+            onOpenCoberturaModal={() => setIsCoberturaModalOpen(true)}
+            onNavigate={navigateTo}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            tipoEntrega={tipoEntrega}
           />
         )}
 
@@ -408,12 +414,7 @@ export default function App() {
         )}
 
         {activeView === 'promos' && (
-          <PromosView
-            catalogo={catalogo}
-            tiendaActual={tiendaActual}
-            onSelectProduct={handleSelectProduct}
-            onNavigate={navigateTo}
-          />
+          <PromosView />
         )}
 
         {activeView === 'sedes' && (

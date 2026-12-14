@@ -1,7 +1,7 @@
 package com.pizzaamericana.tienda.controller;
 
-import com.pizzaamericana.tienda.model.Tienda;
-import com.pizzaamericana.tienda.repository.TiendaRepository;
+import com.pizzaamericana.tienda.client.SedesClient.Sede;
+import com.pizzaamericana.tienda.client.SedesClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,18 +13,16 @@ import java.util.List;
 public class TiendaController {
 
     @Autowired
-    private TiendaRepository tiendaRepository;
+    private SedesClient sedes;
 
     @GetMapping
-    public ResponseEntity<List<Tienda>> listarTiendasActivas() {
-        return ResponseEntity.ok(tiendaRepository.findByActivoTrue());
+    public ResponseEntity<List<Sede>> listarTiendasActivas() {
+        return ResponseEntity.ok(sedes.consultar());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Tienda> obtenerTienda(@PathVariable Integer id) {
-        return tiendaRepository.findByIdtiendaAndActivoTrue(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<Sede> obtenerTienda(@PathVariable Integer id) {
+        return ResponseEntity.ok(sedes.buscar(id));
     }
 }
 

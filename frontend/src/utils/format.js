@@ -10,7 +10,7 @@ export function estimatePuntos(totalCop) {
 }
 
 export const STORAGE_KEYS = {
-  CART: 'pa_tienda_cart_v1',
+  CART: 'pa_tienda_cart_catalogo_pos_v1',
   DELIVERY_MODE: 'pa_tienda_entrega_v1',
   STORE_ID: 'pa_tienda_sede_v1',
   CUSTOMER_DRAFT: 'pa_tienda_cliente_v1'

@@ -17,7 +17,6 @@ import java.util.Optional;
  * Va en una clase aparte para que PedidoService pueda atrapar el error de "token repetido"
  * FUERA de esa transaccion (una transaccion que fallo ya no se puede reutilizar).
  */
-@Component
 public class PedidoCreador {
 
     @Autowired

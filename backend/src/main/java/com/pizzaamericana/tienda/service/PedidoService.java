@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
  * PedidoCreador. Asi, si dos peticiones con el mismo orderToken llegan casi a la vez y la base
  * rechaza la segunda (indice unico), aqui se atrapa el error y se devuelve el pedido ya creado.
  */
-@Service
 public class PedidoService {
 
     @Autowired

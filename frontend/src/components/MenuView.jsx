@@ -1,11 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   MapPin,
-  Clock,
   Flame,
-  Sparkles,
-  Plus,
-  SlidersHorizontal,
   Search,
   AlertTriangle,
   Bike,
@@ -13,53 +9,87 @@ import {
   ChevronRight,
   Tag
 } from 'lucide-react';
-import ProductArtwork from './ProductArtwork';
-import LiveCartSidebar from './LiveCartSidebar';
-import { formatCOP, BUSINESS_RULES, estimatePuntos } from '../utils/format';
+import { formatCOP, BUSINESS_RULES } from '../utils/format';
+import imagenReferencia from '../assets/pizza-pepperoni_web.jpg';
+
+function descripcionVisible(texto = '') {
+  // Algunas descripciones del POS incluyen una lista de precios antes de los ingredientes.
+  if (!texto?.includes('$')) return texto;
+  const ingredientes = texto.match(/\(([^$()]*)\)\s*$/);
+  return ingredientes?.[1] || '';
+}
+
+function BloqueProductos({ categoria, familias }) {
+  const [limite, setLimite] = useState(8);
+  return (
+    <section className="category-section">
+      <h2 className="section-title">{categoria}</h2>
+      <div className="products-grid-stitch">
+        {familias.slice(0, limite).map(([nombre, opciones]) => (
+          <article className="stitch-product-card" key={nombre}>
+            <img className="menu-product-photo" src={imagenReferencia} alt="" loading="lazy" />
+            <div className="product-card-body">
+              <h3 className="product-card-title">{nombre}</h3>
+              {descripcionVisible(opciones[0].descripcion) && (
+                <p className="product-card-desc">{descripcionVisible(opciones[0].descripcion)}</p>
+              )}
+              <details>
+                <summary className="btn-soft-navy" style={{ cursor: 'pointer' }}>Ver tamaños y precios</summary>
+                <ul>
+                  {opciones.map(prod => (
+                    <li key={prod.idproducto}>
+                      {prod.tamanoCodigo && prod.tamanoCodigo !== 'NA' ? prod.tamanoCodigo : prod.presentacion}
+                      {' · '}{prod.precioBase == null ? 'Precio por confirmar' : formatCOP(prod.precioBase)}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </div>
+          </article>
+        ))}
+      </div>
+      {familias.length > limite && (
+        <button type="button" className="btn-soft-navy" onClick={() => setLimite(limite + 8)}>
+          Ver más de {categoria}
+        </button>
+      )}
+    </section>
+  );
+}
 
 export default function MenuView({
   catalogo,
   tiendaActual,
   onOpenSedesModal,
-  onSelectProduct,
+  onOpenCoberturaModal,
   onNavigate,
   searchQuery,
   onSearchChange,
-  cart,
-  onUpdateQty,
-  onRemoveItem,
-  tipoEntrega,
-  onChangeTipoEntrega,
-  cotizacion,
-  quoting
+  tipoEntrega
 }) {
-  const [selectedCategoryId, setSelectedCategoryId] = useState('ALL');
+  const [selectedCategoryId, setSelectedCategoryId] = useState('Especialidades');
+  const consulta = searchQuery.trim().toLocaleLowerCase('es');
+  const categorias = useMemo(() => (catalogo?.categorias || []).map(cat => {
+    const grupos = new Map();
+    for (const prod of cat.productos) {
+      if (prod.disponible === false) continue;
+      if (!grupos.has(prod.nombre)) grupos.set(prod.nombre, []);
+      grupos.get(prod.nombre).push(prod);
+    }
+    return { ...cat, familias: Array.from(grupos) };
+  }), [catalogo]);
 
-  const categorias = catalogo?.categorias || [];
-
-  const filteredCategorias = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return categorias
-      .filter(cat => selectedCategoryId === 'ALL' || cat.idcategoria === selectedCategoryId)
-      .map(cat => {
-        const productos = (cat.productos || []).filter(prod => {
-          if (prod.disponible === false) return false;
-          if (!q) return true;
-          return (
-            (prod.nombre || '').toLowerCase().includes(q) ||
-            (prod.descripcion || '').toLowerCase().includes(q) ||
-            (cat.nombre || '').toLowerCase().includes(q)
-          );
-        });
-        return { ...cat, productos };
-      })
-      .filter(cat => cat.productos.length > 0);
-  }, [categorias, selectedCategoryId, searchQuery]);
-
-  const totalProductosCount = useMemo(
-    () => categorias.reduce((sum, c) => sum + (c.productos?.length || 0), 0),
-    [categorias]
-  );
+  const etiquetas = [
+    ...categorias.filter(cat => cat.nombre !== 'Acompañantes'),
+    ...categorias.filter(cat => cat.nombre === 'Acompañantes')
+  ];
+  const visibles = categorias.filter(cat => consulta || cat.idcategoria === selectedCategoryId)
+    .map(cat => ({
+      ...cat,
+      familias: cat.familias.filter(([nombre, opciones]) =>
+        [cat.nombre, nombre, ...opciones.map(p => descripcionVisible(p.descripcion))]
+          .some(texto => texto?.toLocaleLowerCase('es').includes(consulta)))
+    })).filter(cat => cat.familias.length);
 
   const isStoreBlocked = Boolean(tiendaActual?.bloqueada) || catalogo?.disponible === false;
 
@@ -84,9 +114,7 @@ export default function MenuView({
                 <span>
                   <MapPin size={14} /> {tiendaActual?.direccion || 'Cobertura Metropolitana'}
                 </span>
-                <span>
-                  <Clock size={14} /> Tiempo estimado: ~{catalogo?.tiempoEstimadoMinutos || tiendaActual?.tiempoEntregaMinutos || 40} min
-                </span>
+                
                 <span>
                   {tipoEntrega === 'RECOGER' ? (
                     <>
@@ -102,7 +130,12 @@ export default function MenuView({
             </div>
           </div>
 
-          <button type="button" className="btn-soft-navy" title="Validar cobertura">
+          <button
+            type="button"
+            className="btn-soft-navy"
+            title="Validar cobertura"
+            onClick={onOpenCoberturaModal}
+          >
             <MapPin size={15} />
             <span>Validar cobertura</span>
           </button>
@@ -121,11 +154,10 @@ export default function MenuView({
               <span>Horneadas al instante · Masa artesanal</span>
             </span>
             <h1 className="hero-title">
-              Pide tus pizzas favoritas{' '}
-              <span className="hero-title-accent">Mitad y Mitad</span> en minutos
+              Explora nuestro menú
             </h1>
             <p className="hero-subtitle">
-              Elige tu tamaño, combina hasta dos especialidades y personaliza ingredientes con precios verificados en vivo desde nuestra cocina.
+              Consulta los productos, tamaños y precios del catálogo.
             </p>
             <div className="hero-actions">
               <a href="#catalogo-menu" className="btn-hero-gold">
@@ -139,27 +171,6 @@ export default function MenuView({
             </div>
           </div>
 
-          <div className="hero-visual hide-tablet">
-            <div className="hero-visual-card">
-              <div className="hero-visual-badge">
-                <Sparkles size={14} />
-                <span>Combinación Estrella</span>
-              </div>
-              <div className="hero-visual-art">
-                <ProductArtwork
-                  producto={{ idproducto: 'hero', nombre: 'Pepperoni y Hawaiana', tipoProducto: 'P' }}
-                  categoriaNombre="Pizzas"
-                />
-              </div>
-              <div className="hero-visual-footer">
-                <div>
-                  <span className="hero-visual-label">Desde</span>
-                  <strong>{formatCOP(21000)}</strong>
-                </div>
-                <span className="hero-visual-pill">4 a 12 porciones</span>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -167,22 +178,19 @@ export default function MenuView({
       <div className="sticky-categories-bar" id="catalogo-menu">
         <div className="container categories-bar-inner">
           <div className="category-chips-scroll">
-            <button
-              type="button"
-              className={`category-chip ${selectedCategoryId === 'ALL' ? 'is-active' : ''}`}
-              onClick={() => setSelectedCategoryId('ALL')}
-            >
-              <span>Todas ({totalProductosCount})</span>
-            </button>
-            {categorias.map(cat => (
+            {etiquetas.map(cat => (
               <button
                 key={cat.idcategoria}
                 type="button"
-                className={`category-chip ${selectedCategoryId === cat.idcategoria ? 'is-active' : ''}`}
-                onClick={() => setSelectedCategoryId(cat.idcategoria)}
+                className={`category-chip ${!consulta && selectedCategoryId === cat.idcategoria ? 'is-active' : ''}`}
+                aria-expanded={!consulta && selectedCategoryId === cat.idcategoria}
+                onClick={() => {
+                  onSearchChange('');
+                  setSelectedCategoryId(!consulta && selectedCategoryId === cat.idcategoria ? null : cat.idcategoria);
+                }}
               >
                 <span>{cat.nombre}</span>
-                <span className="chip-count">{cat.productos?.length || 0}</span>
+                <span className="chip-count">{cat.familias.length}</span>
               </button>
             ))}
           </div>
@@ -199,7 +207,6 @@ export default function MenuView({
         </div>
       </div>
 
-      {/* Layout Principal 2 Columnas: Catálogo (izq) + Carrito Vivo (der) */}
       <section className="container catalog-layout">
         <div className="catalog-main-col">
           {!catalogo ? (
@@ -215,119 +222,17 @@ export default function MenuView({
             </div>
           ) : null}
 
-          {filteredCategorias.length === 0 && catalogo ? (
+          {catalogo && !visibles.length && (
             <div className="empty-catalog-card">
-              <Search size={32} className="text-muted" />
-              <h3>No encontramos productos con &ldquo;{searchQuery}&rdquo;</h3>
-              <p>Prueba buscando otra categoría o limpia el filtro de búsqueda.</p>
-              <button
-                type="button"
-                className="btn-soft-navy"
-                onClick={() => {
-                  onSearchChange('');
-                  setSelectedCategoryId('ALL');
-                }}
-              >
-                Ver todo el menú
-              </button>
+              {consulta ? 'No encontramos productos para esa búsqueda.'
+                : categorias.length ? 'Selecciona una categoría para ver sus productos.' : 'No hay productos disponibles.'}
             </div>
-          ) : (
-            filteredCategorias.map(cat => (
-              <div key={cat.idcategoria} className="category-section">
-                <div className="category-section-header">
-                  <div>
-                    <h2 className="section-title">{cat.nombre}</h2>
-                    {cat.descripcion && <p className="section-subtitle">{cat.descripcion}</p>}
-                  </div>
-                  <span className="section-count-pill">
-                    {cat.productos.length} {cat.productos.length === 1 ? 'opción' : 'opciones'}
-                  </span>
-                </div>
-
-                <div className="products-grid-stitch">
-                  {cat.productos.map(prod => {
-                    const isPizza = prod.tipoProducto === 'P';
-                    const pts = estimatePuntos(prod.precioBase);
-                    return (
-                      <article key={prod.idproducto} className="stitch-product-card">
-                        <div className="product-media-box">
-                          <ProductArtwork producto={prod} categoriaNombre={cat.nombre} />
-
-                          <div className="product-badges-top">
-                            {isPizza ? (
-                              <span className="product-badge-dark">
-                                {prod.tamanoCodigo} · {prod.porciones} Porciones
-                              </span>
-                            ) : (
-                              <span className="product-badge-dark">{cat.nombre}</span>
-                            )}
-                            <span className="product-badge-points" title="Puntos estimados (próximo módulo fidelización)">
-                              +{pts} Pts est.
-                            </span>
-                          </div>
-
-                          {isPizza && prod.permiteMitadMitad && (
-                            <span className="product-badge-split">Mitad y Mitad</span>
-                          )}
-                        </div>
-
-                        <div className="product-card-body">
-                          <div className="product-card-text">
-                            <h3 className="product-card-title">{prod.nombre}</h3>
-                            <p className="product-card-desc">
-                              {prod.descripcion || 'Preparado al instante con ingredientes frescos seleccionados.'}
-                            </p>
-                          </div>
-
-                          <div className="product-card-footer">
-                            <div>
-                              <span className="price-caption">
-                                {isPizza ? 'Desde' : 'Precio'}
-                              </span>
-                              <span className="price-value">{formatCOP(prod.precioBase)}</span>
-                            </div>
-
-                            <button
-                              type="button"
-                              disabled={isStoreBlocked}
-                              className={`btn-card-action ${isPizza ? 'is-config' : 'is-direct'}`}
-                              onClick={() => onSelectProduct(prod)}
-                            >
-                              {isPizza ? (
-                                <>
-                                  <SlidersHorizontal size={15} />
-                                  <span>Personalizar</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Plus size={16} />
-                                  <span>Agregar</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            ))
           )}
+          {visibles.map(cat => (
+            <BloqueProductos key={JSON.stringify([cat.idcategoria, consulta])} categoria={cat.nombre} familias={cat.familias} />
+          ))}
         </div>
 
-        {/* Columna derecha persistente: Tu Carrito Activo */}
-        <LiveCartSidebar
-          cart={cart}
-          onUpdateQty={onUpdateQty}
-          onRemoveItem={onRemoveItem}
-          tipoEntrega={tipoEntrega}
-          onChangeTipoEntrega={onChangeTipoEntrega}
-          tiendaActual={tiendaActual}
-          cotizacion={cotizacion}
-          quoting={quoting}
-          onGoCheckout={() => onNavigate('checkout')}
-        />
       </section>
     </div>
   );

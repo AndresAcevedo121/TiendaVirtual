@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, Clock, Bike, Store, X, CheckCircle2, AlertTriangle, Search } from 'lucide-react';
+import { MapPin, Bike, Store, X, CheckCircle2, AlertTriangle, Search } from 'lucide-react';
 
 export default function SedesModal({ isOpen, onClose, tiendas, tiendaActual, onSelectTienda, hasCartItems }) {
   const [filter, setFilter] = useState('');
@@ -85,9 +85,7 @@ export default function SedesModal({ isOpen, onClose, tiendas, tiendaActual, onS
                 </p>
 
                 <div className="sede-option-meta">
-                  <span>
-                    <Clock size={13} /> ~{sede.tiempoEntregaMinutos || 40} min
-                  </span>
+                  
                   {sede.permiteDomicilio !== false && (
                     <span>
                       <Bike size={13} /> Domicilio

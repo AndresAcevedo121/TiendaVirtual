@@ -12,6 +12,12 @@ async function llamar(url, opciones) {
   }
 }
 
+export async function fetchVitrina(signal) {
+  const res = await llamar(`${API_BASE}/catalogo/vitrina`, { signal });
+  if (!res.ok) throw new Error('No pudimos cargar la vitrina.');
+  return res.json();
+}
+
 export async function fetchTiendas() {
   const res = await llamar(`${API_BASE}/tiendas`);
   if (!res.ok) throw new Error('No pudimos cargar las tiendas. Intenta de nuevo.');
@@ -20,9 +26,21 @@ export async function fetchTiendas() {
 
 export async function fetchCatalogo(idtienda) {
   if (!idtienda) throw new Error('Selecciona una tienda para ver el menú.');
-  const res = await llamar(`${API_BASE}/catalogo?idtienda=${encodeURIComponent(idtienda)}`);
-  if (!res.ok) throw new Error('No pudimos cargar el menú. Intenta de nuevo.');
-  return res.json();
+  const vitrina = await fetchVitrina();
+  const bloques = new Map();
+  for (const item of vitrina) {
+    const nombre = item.bloqueCatalogo?.trim() || 'Otros';
+    if (!bloques.has(nombre)) bloques.set(nombre, { idcategoria: nombre, nombre, productos: [] });
+    bloques.get(nombre).productos.push({
+      idproducto: item.idProducto,
+      nombre: item.nombreCatalogo?.trim() || item.descripcion,
+      descripcion: item.descripcionCatalogo,
+      presentacion: item.descripcion,
+      tamanoCodigo: item.tamano,
+      precioBase: item.precios?.precio1
+    });
+  }
+  return { categorias: Array.from(bloques.values()) };
 }
 
 /**

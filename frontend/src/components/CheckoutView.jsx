@@ -4,7 +4,6 @@ import {
   Bike,
   Store,
   MapPin,
-  Clock,
   CreditCard,
   Banknote,
   Smartphone,
@@ -315,10 +314,7 @@ export default function CheckoutView({
               <span>Forma de pago</span>
               <strong>{pedidoExitoso.formaPago}</strong>
             </div>
-            <div>
-              <span>Tiempo estimado</span>
-              <strong>~{pedidoExitoso.tiempoEstimadoMinutos || 40} minutos</strong>
-            </div>
+            
             <div className="receipt-total-row">
               <span>Total verificado</span>
               <strong>{formatCOP(pedidoExitoso.total)}</strong>
@@ -425,11 +421,7 @@ export default function CheckoutView({
                 <MapPin size={17} className="text-primary" />
                 <div>
                   <strong>Despacha Sede {tiendaActual?.nombre || 'Principal'}</strong>
-                  <span>
-                    {tiendaActual?.direccion || 'Dirección de sede'} ·{' '}
-                    <Clock size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> ~
-                    {tiendaActual?.tiempoEntregaMinutos || 40} min
-                  </span>
+                  {tiendaActual?.direccion && <span>{tiendaActual.direccion}</span>}
                 </div>
               </div>
               <button

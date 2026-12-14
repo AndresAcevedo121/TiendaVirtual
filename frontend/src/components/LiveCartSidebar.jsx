@@ -121,7 +121,7 @@ export function CartPanelContent({
             </span>
             <strong>$0 envío</strong>
           </div>
-          <p className="min-order-hint">Sin monto mínimo. Listo en ~{tiendaActual?.tiempoEntregaMinutos || 30} min.</p>
+          <p className="min-order-hint">Sin monto mínimo.</p>
         </div>
       )}
 

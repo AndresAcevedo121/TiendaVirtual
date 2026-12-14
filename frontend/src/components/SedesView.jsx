@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { MapPin, Clock, Phone, Bike, Store, CheckCircle2, Search, AlertTriangle } from 'lucide-react';
+import { MapPin, Phone, Bike, Store, CheckCircle2, Search, AlertTriangle } from 'lucide-react';
 
 export default function SedesView({ tiendas, tiendaActual, onSelectTienda, onNavigateMenu }) {
   const [municipioFilter, setMunicipioFilter] = useState('ALL');
@@ -33,7 +33,7 @@ export default function SedesView({ tiendas, tiendaActual, onSelectTienda, onNav
           <span className="eyebrow-label">Red de Puntos de Venta (GET /api/v1/tiendas)</span>
           <h1 className="page-title">Nuestras Sedes en Medellín y el Valle de Aburrá</h1>
           <p className="page-subtitle">
-            Consulta los puntos de venta de Pizza Americana en el área metropolitana, horarios de atención y tiempos estimados.
+            Consulta los puntos de venta de Pizza Americana en el área metropolitana.
           </p>
         </div>
 
@@ -95,15 +95,13 @@ export default function SedesView({ tiendas, tiendaActual, onSelectTienda, onNav
                 <h3>Pizza Americana {sede.nombre}</h3>
                 <p className="sede-address-line">
                   <MapPin size={15} className="text-primary" />
-                  <span>{sede.direccion || 'Dirección registrada en punto de venta'}</span>
+                  {sede.latitud != null && sede.longitud != null && (
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${sede.latitud},${sede.longitud}`}>Ver ubicación de la sede</a>
+                  )}
                 </p>
               </div>
 
               <div className="sede-specs-box">
-                <div>
-                  <Clock size={15} />
-                  <span>Tiempo estimado: <strong>~{sede.tiempoEntregaMinutos || 40} min</strong></span>
-                </div>
                 <div>
                   <Phone size={15} />
                   <span>Línea: <strong>{sede.telefono || '604 444 4553'}</strong></span>

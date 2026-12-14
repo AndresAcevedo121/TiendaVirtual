@@ -13,7 +13,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-@Service
 @Transactional(readOnly = true)
 public class CotizacionService {
 
